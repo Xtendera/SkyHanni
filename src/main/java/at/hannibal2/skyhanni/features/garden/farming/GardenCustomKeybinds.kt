@@ -24,32 +24,33 @@ object GardenCustomKeybinds {
     private val config get() = GardenApi.config.keyBind
     private val mcSettings get() = Minecraft.getInstance().options
 
-    private var map: Map<KeyMapping, Int> = emptyMap()
+    private var map: Map<KeyMapping, List<Int>> = emptyMap()
+    private var allBoundKeys: Set<Int> = emptySet()
     private var lastWindowOpenTime = SimpleTimeMark.farPast()
 
     @JvmStatic
     fun isKeyDown(keyBinding: KeyMapping, cir: CallbackInfoReturnable<Boolean>) {
         if (!isActive()) return
-        val override = map[keyBinding] ?: run {
-            if (map.containsValue(keyBinding.key.value)) {
+        val overrides = map[keyBinding] ?: run {
+            if (keyBinding.key.value in allBoundKeys) {
                 cir.returnValue = false
             }
             return
         }
 
-        cir.returnValue = override.isKeyHeld()
+        cir.returnValue = overrides.any { it.isKeyHeld() }
     }
 
     @JvmStatic
     fun isKeyPressed(keyBinding: KeyMapping, cir: CallbackInfoReturnable<Boolean>) {
         if (!isActive()) return
-        val override = map[keyBinding] ?: run {
-            if (map.containsValue(keyBinding.key.value)) {
+        val overrides = map[keyBinding] ?: run {
+            if (keyBinding.key.value in allBoundKeys) {
                 cir.returnValue = false
             }
             return
         }
-        cir.returnValue = override.isKeyClicked()
+        cir.returnValue = overrides.any { it.isKeyClicked() }
     }
 
     @HandleEvent
@@ -63,7 +64,17 @@ object GardenCustomKeybinds {
     @HandleEvent(ConfigLoadEvent::class)
     fun onConfigLoad() {
         with(config) {
-            ConditionalUtils.onToggle(attack, useItem, left, right, forward, back, jump, sneak) {
+            ConditionalUtils.onToggle(
+                attack, useItem, left, right, forward, back, jump, sneak,
+                extraKeys.attackAlt1, extraKeys.attackAlt2,
+                extraKeys.useItemAlt1, extraKeys.useItemAlt2,
+                extraKeys.leftAlt1, extraKeys.leftAlt2,
+                extraKeys.rightAlt1, extraKeys.rightAlt2,
+                extraKeys.forwardAlt1, extraKeys.forwardAlt2,
+                extraKeys.backAlt1, extraKeys.backAlt2,
+                extraKeys.jumpAlt1, extraKeys.jumpAlt2,
+                extraKeys.sneakAlt1, extraKeys.sneakAlt2,
+            ) {
                 update()
             }
             update()
@@ -74,18 +85,19 @@ object GardenCustomKeybinds {
         with(config) {
             with(mcSettings) {
                 map = buildMap {
-                    fun add(keyBinding: KeyMapping, property: Property<Int>) {
-                        put(keyBinding, property.get())
+                    fun add(keyBinding: KeyMapping, vararg properties: Property<Int>) {
+                        put(keyBinding, properties.map { it.get() })
                     }
-                    add(keyAttack, attack)
-                    add(keyUse, useItem)
-                    add(keyLeft, left)
-                    add(keyRight, right)
-                    add(keyUp, forward)
-                    add(keyDown, back)
-                    add(keyJump, jump)
-                    add(keyShift, sneak)
+                    add(keyAttack, attack, extraKeys.attackAlt1, extraKeys.attackAlt2)
+                    add(keyUse, useItem, extraKeys.useItemAlt1, extraKeys.useItemAlt2)
+                    add(keyLeft, left, extraKeys.leftAlt1, extraKeys.leftAlt2)
+                    add(keyRight, right, extraKeys.rightAlt1, extraKeys.rightAlt2)
+                    add(keyUp, forward, extraKeys.forwardAlt1, extraKeys.forwardAlt2)
+                    add(keyDown, back, extraKeys.backAlt1, extraKeys.backAlt2)
+                    add(keyJump, jump, extraKeys.jumpAlt1, extraKeys.jumpAlt2)
+                    add(keyShift, sneak, extraKeys.sneakAlt1, extraKeys.sneakAlt2)
                 }
+                allBoundKeys = map.values.flatten().filter { it != GLFW.GLFW_KEY_UNKNOWN }.toSet()
             }
         }
         KeyMapping.releaseAll()
@@ -115,6 +127,24 @@ object GardenCustomKeybinds {
             back.set(GLFW.GLFW_KEY_UNKNOWN)
             jump.set(GLFW.GLFW_KEY_UNKNOWN)
             sneak.set(GLFW.GLFW_KEY_UNKNOWN)
+            with(extraKeys) {
+                attackAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                attackAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+                useItemAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                useItemAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+                leftAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                leftAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+                rightAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                rightAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+                forwardAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                forwardAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+                backAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                backAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+                jumpAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                jumpAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+                sneakAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                sneakAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+            }
         }
     }
 
@@ -129,6 +159,24 @@ object GardenCustomKeybinds {
             back.set(GLFW.GLFW_KEY_S)
             jump.set(GLFW.GLFW_KEY_SPACE)
             sneak.set(GLFW.GLFW_KEY_LEFT_SHIFT)
+            with(extraKeys) {
+                attackAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                attackAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+                useItemAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                useItemAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+                leftAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                leftAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+                rightAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                rightAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+                forwardAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                forwardAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+                backAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                backAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+                jumpAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                jumpAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+                sneakAlt1.set(GLFW.GLFW_KEY_UNKNOWN)
+                sneakAlt2.set(GLFW.GLFW_KEY_UNKNOWN)
+            }
         }
     }
 

@@ -6,6 +6,7 @@ import at.hannibal2.skyhanni.utils.KeyboardManager
 import com.google.gson.annotations.Expose
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorBoolean
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorButton
+import io.github.notenoughupdates.moulconfig.annotations.Accordion
 import io.github.notenoughupdates.moulconfig.annotations.ConfigEditorKeybind
 import io.github.notenoughupdates.moulconfig.annotations.ConfigOption
 import io.github.notenoughupdates.moulconfig.observer.Property
@@ -70,4 +71,9 @@ class KeyBindConfig {
     @ConfigOption(name = "Sneak", desc = "")
     @ConfigEditorKeybind(defaultKey = GLFW.GLFW_KEY_LEFT_SHIFT)
     val sneak: Property<Int> = Property.of(GLFW.GLFW_KEY_LEFT_SHIFT)
+
+    @Expose
+    @ConfigOption(name = "Extra Key Bindings", desc = "Additional keys that also trigger the same actions. Allows mapping multiple keys to one action.")
+    @Accordion
+    val extraKeys: ExtraKeyBindConfig = ExtraKeyBindConfig()
 }
